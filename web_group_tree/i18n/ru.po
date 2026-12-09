@@ -1,0 +1,25 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* web_group_tree
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: Russian\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
+
+#. module: web_group_tree
+#: model:ir.module.module,summary:base.module_web_group_tree
+msgid "Group by category as a tree in list views: product categories grouped as a hierarchy with subcategories, branch counts and subtotals instead of a flat list of category paths; nested group by parent category"
+msgstr "Группировка по категории деревом в списках: категории товаров сгруппированы иерархически, с подкатегориями, количеством и итогами по ветке вместо плоского списка путей категорий; вложенная группировка по родительской категории"
+
+#. module: web_group_tree
+#: model:ir.module.module,shortdesc:base.module_web_group_tree
+msgid "Tree Grouping in List View | Group by Category Hierarchy"
+msgstr "Группировка деревом в списке | Группировка по иерархии категорий"

@@ -1,0 +1,158 @@
+<section class="oe_container" style="padding:24px 16px 8px;">
+  <div style="text-align:center;margin-bottom:28px;">
+    <h1 style="font-size:40px;font-weight:800;color:#714B67;margin:0 0 10px;">Tree Grouping in Lists</h1>
+    <p style="font-size:19px;color:#4b5563;max-width:860px;margin:0 auto 18px;line-height:1.6;">
+      Grouped by Product Category, a standard Odoo list shows one flat group per category path: All, All / Saleable,
+      All / Saleable / Office... In Odoo 19 this module opens the same grouping as a tree: top categories
+      first, each counting and summing its whole branch; open one to see its sub-categories, then its own records.
+    </p>
+    <div>
+      <span style="display:inline-block;background-color:#714B67;color:#ffffff;padding:5px 12px;margin:4px;border-radius:20px;font-size:13px;">Odoo 19</span><span style="display:inline-block;background-color:#714B67;color:#ffffff;padding:5px 12px;margin:4px;border-radius:20px;font-size:13px;">Free</span><span style="display:inline-block;background-color:#f3eef2;color:#714B67;padding:5px 12px;margin:4px;border-radius:20px;font-size:13px;">depends: web</span><span style="display:inline-block;background-color:#f3eef2;color:#714B67;padding:5px 12px;margin:4px;border-radius:20px;font-size:13px;">Group by category</span><span style="display:inline-block;background-color:#f3eef2;color:#714B67;padding:5px 12px;margin:4px;border-radius:20px;font-size:13px;">Category tree</span><span style="display:inline-block;background-color:#f3eef2;color:#714B67;padding:5px 12px;margin:4px;border-radius:20px;font-size:13px;">Branch totals</span><span style="display:inline-block;background-color:#f3eef2;color:#714B67;padding:5px 12px;margin:4px;border-radius:20px;font-size:13px;">Product category hierarchy</span><span style="display:inline-block;background-color:#f3eef2;color:#714B67;padding:5px 12px;margin:4px;border-radius:20px;font-size:13px;">Sales Analysis</span><span style="display:inline-block;background-color:#f3eef2;color:#714B67;padding:5px 12px;margin:4px;border-radius:20px;font-size:13px;">List view</span>
+    </div>
+  </div>
+
+  <div class="row" style="margin-bottom:12px;">
+    <div class="col-md-6" style="margin-bottom:16px;">
+      <div style="background-color:#fdf2f2;border:1px solid #f5c2c2;border-radius:12px;padding:22px;height:100%;">
+        <h3 style="margin:0 0 10px;color:#b42318;font-size:18px;">Standard grouping</h3>
+        <ul style="margin:0;padding-left:20px;line-height:1.8;color:#4b5563;">
+      <li>One flat group per path: All, All / Saleable, All / Saleable / Office</li>
+      <li>A parent category counts only the records set on it directly</li>
+      <li>No subtotal for a whole branch of categories</li>
+      <li>Long group names that repeat the whole path</li>
+        </ul>
+      </div>
+    </div>
+    <div class="col-md-6" style="margin-bottom:16px;">
+      <div style="background-color:#effaf3;border:1px solid #b7e4c7;border-radius:12px;padding:22px;height:100%;">
+        <h3 style="margin:0 0 10px;color:#15803D;font-size:18px;">With Tree Grouping</h3>
+        <ul style="margin:0;padding-left:20px;line-height:1.8;color:#4b5563;">
+      <li>Top categories first, their sub-categories inside</li>
+      <li>Every group counts and sums its whole branch</li>
+      <li>Short names: Office, not All / Saleable / Office</li>
+      <li>Open branches stay open when the list reloads</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <h2 style="text-align:center;font-size:30px;font-weight:700;margin:16px 0 20px;">Everything it does</h2>
+  <div class="row">
+    <div class="col-md-6 col-lg-4" style="margin-bottom:18px;">
+      <div style="border:1px solid #e5e7eb;border-radius:12px;padding:20px;height:100%;">
+        <h4 style="color:#714B67;font-weight:700;font-size:17px;margin:0 0 8px;">A real category tree</h4>
+        <p style="color:#4b5563;line-height:1.7;margin:0;">The first level shows the top categories, those without a parent. Open one: its sub-categories come first, the same way, then the records set on that category itself.</p>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-4" style="margin-bottom:18px;">
+      <div style="border:1px solid #e5e7eb;border-radius:12px;padding:20px;height:100%;">
+        <h4 style="color:#714B67;font-weight:700;font-size:17px;margin:0 0 8px;">Branch counts and totals</h4>
+        <p style="color:#4b5563;line-height:1.7;margin:0;">The count and every summed column (Total, Quantity...) of a category cover its whole branch, so Furniture also counts what sits in Office and in Chairs.</p>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-4" style="margin-bottom:18px;">
+      <div style="border:1px solid #e5e7eb;border-radius:12px;padding:20px;height:100%;">
+        <h4 style="color:#714B67;font-weight:700;font-size:17px;margin:0 0 8px;">Records of the category itself</h4>
+        <p style="color:#4b5563;line-height:1.7;margin:0;">Records set directly on an opened category are plain rows under its sub-categories, indented to their level. Records without any category close the first level.</p>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-4" style="margin-bottom:18px;">
+      <div style="border:1px solid #e5e7eb;border-radius:12px;padding:20px;height:100%;">
+        <h4 style="color:#714B67;font-weight:700;font-size:17px;margin:0 0 8px;">Short group names</h4>
+        <p style="color:#4b5563;line-height:1.7;margin:0;">A group is named after the category alone: <b>Office</b>, not <b>All / Saleable / Office</b>. The tree already shows the path. Empty branches are hidden.</p>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-4" style="margin-bottom:18px;">
+      <div style="border:1px solid #e5e7eb;border-radius:12px;padding:20px;height:100%;">
+        <h4 style="color:#714B67;font-weight:700;font-size:17px;margin:0 0 8px;">Sorting still works</h4>
+        <p style="color:#4b5563;line-height:1.7;margin:0;">Sort by the count or by a summed column and the groups follow the value; sort by the category to reverse the tree order.</p>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-4" style="margin-bottom:18px;">
+      <div style="border:1px solid #e5e7eb;border-radius:12px;padding:20px;height:100%;">
+        <h4 style="color:#714B67;font-weight:700;font-size:17px;margin:0 0 8px;">Stays open</h4>
+        <p style="color:#4b5563;line-height:1.7;margin:0;">Open branches stay open when the list is reloaded, for example after a new filter or a search.</p>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-4" style="margin-bottom:18px;">
+      <div style="border:1px solid #e5e7eb;border-radius:12px;padding:20px;height:100%;">
+        <h4 style="color:#714B67;font-weight:700;font-size:17px;margin:0 0 8px;">Two grouping levels</h4>
+        <p style="color:#4b5563;line-height:1.7;margin:0;">When the category is the last group-by level, the tree appears inside every group above it: <b>Product Type &rarr; Product Category</b> gives a category tree in each product type.</p>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-4" style="margin-bottom:18px;">
+      <div style="border:1px solid #e5e7eb;border-radius:12px;padding:20px;height:100%;">
+        <h4 style="color:#714B67;font-weight:700;font-size:17px;margin:0 0 8px;">Only where it helps</h4>
+        <p style="color:#4b5563;line-height:1.7;margin:0;">List views only: kanban, pivot and graph keep the standard grouping. Product lists and the list view of the Sales Analysis are the main places.</p>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-4" style="margin-bottom:18px;">
+      <div style="border:1px solid #e5e7eb;border-radius:12px;padding:20px;height:100%;">
+        <h4 style="color:#714B67;font-weight:700;font-size:17px;margin:0 0 8px;">Light and free</h4>
+        <p style="color:#4b5563;line-height:1.7;margin:0;">Depends only on <code>web</code>: no new model, no setting, no view change. A developer can add any other hierarchical model with one class attribute. Free, LGPL-3.</p>
+      </div>
+    </div>
+  </div>
+
+  <div style="background-color:#f7f5fa;border-radius:12px;padding:22px;margin:10px 0 28px;">
+    <h3 style="margin:0 0 8px;color:#714B67;font-size:19px;">Good to know</h3>
+    <p style="margin:0;color:#4b5563;line-height:1.8;">The tree applies to a list grouped by a field pointing to product
+      categories, when that field is the last (or only) group-by level. Grouping by the category first and by
+      something else next keeps the standard grouping. Nothing is stored or changed: uninstalling the module brings
+      the flat groups back.</p>
+  </div>
+</section>
+
+<section class="oe_container" style="padding:8px 16px;">
+  <h2 style="text-align:center;font-size:30px;font-weight:700;margin-bottom:28px;">See it in action</h2>
+  <div style="margin-bottom:40px;">
+    <h4 style="color:#714B67;font-weight:700;margin-bottom:6px;">The first level: top categories</h4>
+    <p style="color:#4b5563;line-height:1.7;margin-bottom:14px;">Sales &rarr; Products, list view, grouped by Product Category. Each top category counts and sums its whole branch. Electronics is open: its sub-categories first, then the USB-C cable set on Electronics itself.</p>
+    <img src="screenshots/01-product-tree.png" alt="The first level: top categories" style="width:100%;border:1px solid #e5e7eb;border-radius:10px;"/>
+  </div>
+  <div style="margin-bottom:40px;">
+    <h4 style="color:#714B67;font-weight:700;margin-bottom:6px;">Down the branch</h4>
+    <p style="color:#4b5563;line-height:1.7;margin-bottom:14px;">Furniture &rarr; Office &rarr; Chairs. Office lists its sub-categories Chairs, Desks and Storage, then the products set on Office itself, indented to their level.</p>
+    <img src="screenshots/02-branch-open.png" alt="Down the branch" style="width:100%;border:1px solid #e5e7eb;border-radius:10px;"/>
+  </div>
+  <div style="margin-bottom:40px;">
+    <h4 style="color:#714B67;font-weight:700;margin-bottom:6px;">Totals per branch in the Sales Analysis</h4>
+    <p style="color:#4b5563;line-height:1.7;margin-bottom:14px;">Sales &rarr; Reporting &rarr; Sales, list view, grouped by Product Category: quantity and total of every branch, from Electronics down to Laptops and Monitors.</p>
+    <img src="screenshots/03-sales-analysis.png" alt="Totals per branch in the Sales Analysis" style="width:100%;border:1px solid #e5e7eb;border-radius:10px;"/>
+  </div>
+  <div style="margin-bottom:40px;">
+    <h4 style="color:#714B67;font-weight:700;margin-bottom:6px;">A tree inside every group</h4>
+    <p style="color:#4b5563;line-height:1.7;margin-bottom:14px;">Grouped by Product Type, then Product Category: every product type shows its own category tree.</p>
+    <img src="screenshots/04-type-then-category.png" alt="A tree inside every group" style="width:100%;border:1px solid #e5e7eb;border-radius:10px;"/>
+  </div>
+</section>
+
+<section class="oe_container" style="padding:8px 16px;">
+  <h2 style="text-align:center;font-size:30px;font-weight:700;margin-bottom:24px;">Technical details</h2>
+  <div style="overflow-x:auto;margin-bottom:32px;">
+    <table class="table" style="margin:0;">
+      <tbody>
+      <tr style="background-color:#f7f5fa;"><td style="padding:12px 16px;width:28%;"><b>Odoo version</b></td><td style="padding:12px 16px;">19.0, Community and Enterprise</td></tr>
+      <tr><td style="padding:12px 16px;width:28%;"><b>Depends on</b></td><td style="padding:12px 16px;"><code>web</code> only</td></tr>
+      <tr style="background-color:#f7f5fa;"><td style="padding:12px 16px;width:28%;"><b>Price</b></td><td style="padding:12px 16px;">Free</td></tr>
+      <tr><td style="padding:12px 16px;width:28%;"><b>Extends</b></td><td style="padding:12px 16px;"><code>base</code> (a new read method, <code>web_read_group_tree</code>), <code>ir.http.session_info</code> (adds the list of tree models to the standard result) and the list view JavaScript (loading and indenting the groups). No view, no menu, no data is changed</td></tr>
+      <tr style="background-color:#f7f5fa;"><td style="padding:12px 16px;width:28%;"><b>New model</b></td><td style="padding:12px 16px;">None</td></tr>
+      <tr><td style="padding:12px 16px;width:28%;"><b>Access</b></td><td style="padding:12px 16px;">The user&rsquo;s own access rights on the records; category names and paths are read as superuser only to draw the tree</td></tr>
+      <tr style="background-color:#f7f5fa;"><td style="padding:12px 16px;width:28%;"><b>Applies to</b></td><td style="padding:12px 16px;">List views grouped by a field pointing to <code>product.category</code>, when it is the last (or only) group-by level. A developer adds any other hierarchical model (<code>_parent_store</code>) with the class attribute <code>_group_tree = True</code></td></tr>
+      <tr><td style="padding:12px 16px;width:28%;"><b>Languages</b></td><td style="padding:12px 16px;">The module adds no texts of its own; its name and summary come in Russian and Uzbek</td></tr>
+      <tr style="background-color:#f7f5fa;"><td style="padding:12px 16px;width:28%;"><b>Tests</b></td><td style="padding:12px 16px;">11 automated tests: branch counts and sums, the records of the category itself, opened branches, sorting, paging, archived records, an ordinary user</td></tr>
+      <tr><td style="padding:12px 16px;width:28%;"><b>License</b></td><td style="padding:12px 16px;">LGPL-3</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h2 style="text-align:center;font-size:30px;font-weight:700;margin-bottom:18px;">Setup</h2>
+  <ol style="max-width:860px;margin:0 auto 24px;line-height:1.9;color:#4b5563;">
+    <li>Install <b>Tree Grouping in Lists</b>. Nothing to configure.</li>
+    <li>Open a list of products (for example <b>Sales &rarr; Products</b>, list view).</li>
+    <li>In the search bar choose <b>Group By &rarr; Product Category</b>.</li>
+    <li>Click a category to open its sub-categories and records.</li>
+  </ol>
+  <p style="text-align:center;color:#4b5563;margin:24px 0 8px;">
+    Questions or customization: <a href="mailto:info@todoo.uz" style="color:#714B67;">info@todoo.uz</a> &middot; <a href="https://todoo.uz" style="color:#714B67;">todoo.uz</a>
+  </p>
+</section>

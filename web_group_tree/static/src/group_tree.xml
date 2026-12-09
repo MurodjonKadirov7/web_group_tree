@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-inherit="web.ListRenderer.Rows" t-inherit-mode="extension">
+        <xpath expr="//t[@t-call='{{ constructor.groupRowTemplate }}']" position="attributes">
+            <attribute name="t-if">!isGroupTreeDirect(group)</attribute>
+        </xpath>
+        <xpath expr="//t[@t-call='{{ constructor.groupRowTemplate }}']" position="after">
+            <tr t-elif="showGroupPager(group)" class="o_group_tree_pager">
+                <td t-att-colspan="nbCols">
+                    <div class="d-flex justify-content-end">
+                        <Pager t-props="getGroupPagerProps(group)"/>
+                    </div>
+                </td>
+            </tr>
+        </xpath>
+    </t>
+
+    <t t-inherit="web.ListRenderer.RecordRow" t-inherit-mode="extension">
+        <xpath expr="//tr[hasclass('o_data_row')]" position="attributes">
+            <attribute name="t-att-data-group-tree-level">getGroupTreeRowLevel(group)</attribute>
+            <attribute name="t-att-style">getGroupTreeRowLevel(group) and '--o-group-tree-level: ' + getGroupTreeRowLevel(group)</attribute>
+        </xpath>
+    </t>
+
+</templates>

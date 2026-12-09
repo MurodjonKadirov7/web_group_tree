@@ -1,0 +1,7 @@
+// Records set directly on an opened category line up with its sub-categories.
+.o_list_renderer .o_data_row[data-group-tree-level] {
+    > .o_list_record_selector + .o_data_cell,
+    > .o_data_cell:first-child {
+        padding-inline-start: calc(var(--o-group-tree-level, 0) * #{map-get($spacers, 4)} + #{map-get($spacers, 2)});
+    }
+}

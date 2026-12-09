@@ -1,14 +1,7 @@
 import { Domain } from "@web/core/domain";
-import { pick } from "@web/core/utils/objects";
 import { patch } from "@web/core/utils/patch";
 import { RelationalModel } from "@web/model/relational_model/relational_model";
-import {
-    extractInfoFromGroupData,
-    getAggregateSpecifications,
-    getBasicEvalContext,
-    getFieldsSpec,
-    getGroupServerValue,
-} from "@web/model/relational_model/utils";
+import { extractInfoFromGroupData } from "@web/model/relational_model/utils";
 import { orderByToString } from "@web/search/utils/order_by";
 import { session } from "@web/session";
 import { ListController } from "@web/views/list/list_controller";
@@ -23,25 +16,11 @@ import { ListRenderer } from "@web/views/list/list_renderer";
  *  - a "direct" group holding the records set on the parent category itself,
  *    rendered as plain rows below the child categories.
  * `groupTreeDepth` keeps the indentation of each level.
+ *
+ * 18: the server returns one level in the `read_group` format; every opened
+ * group is then loaded by its own list config, as the standard grouped list
+ * does (web relational_model.js:464-474).
  */
-
-/** Same as the opening info of `_webReadGroup`, for the configs of a tree level. */
-function getOpeningInfo(groups) {
-    return Object.values(groups || {}).map((group) => {
-        const value = getGroupServerValue(group.fields[group.groupByFieldName], group.value);
-        if (group.isFolded) {
-            return { value, folded: true };
-        }
-        return {
-            value,
-            folded: false,
-            limit: group.list.limit,
-            offset: group.list.offset,
-            groups: group.list.groups && getOpeningInfo(group.list.groups),
-        };
-    });
-}
-
 patch(RelationalModel.prototype, {
     setup(params) {
         super.setup(...arguments);
@@ -59,7 +38,7 @@ patch(RelationalModel.prototype, {
         );
     },
 
-    async _loadGroupedList(config, cache) {
+    async _loadGroupedList(config) {
         if (!this._isGroupTree(config)) {
             return super._loadGroupedList(...arguments);
         }
@@ -67,63 +46,59 @@ patch(RelationalModel.prototype, {
         config.limit =
             config.limit || this.initialGroupsLimit || this.constructor.DEFAULT_GROUP_LIMIT;
         config.groups = config.groups || {};
-        const aggregates = getAggregateSpecifications(
-            pick(config.fields, ...config.fieldsToAggregate)
+        const groupByFieldName = config.groupBy[0];
+        // the same order and aggregates as `_loadGroupedList` and `_webReadGroup`
+        // (web relational_model.js:376-381, 696-703)
+        const orderBy = config.orderBy.filter(
+            (o) =>
+                o.name === groupByFieldName ||
+                o.name === "__count" ||
+                (o.name in config.activeFields && config.fields[o.name].aggregator !== undefined)
         );
-        const response = await this.orm.call(
+        const aggregates = Object.values(config.fields)
+            .filter(
+                (field) =>
+                    field.aggregator &&
+                    field.name in config.activeFields &&
+                    field.name !== groupByFieldName
+            )
+            .map((field) => `${field.name}:${field.aggregator}`);
+        const { groups: groupsData, length } = await this.orm.call(
             config.resModel,
             "web_read_group_tree",
-            [config.domain, config.groupBy, aggregates],
+            [config.domain, aggregates, config.groupBy],
             {
                 limit: config.limit !== Number.MAX_SAFE_INTEGER ? config.limit : undefined,
                 offset: config.offset,
-                order: orderByToString(config.orderBy),
+                orderby: orderByToString(orderBy),
                 parent_id: config.groupTreeParentId || false,
-                opening_info: getOpeningInfo(config.groups),
-                unfold_read_specification: getFieldsSpec(
-                    config.activeFields,
-                    config.fields,
-                    getBasicEvalContext(config)
-                ),
-                unfold_read_default_limit: this.initialLimit,
                 context: config.context,
             }
         );
-        return this._postprocessGroupTree(config, response);
-    },
 
-    async _postprocessGroupTree(config, { groups, length }) {
-        const groupByFieldName = config.groupBy[0];
         const depth = config.groupTreeDepth || 0;
         const commonConfig = {
             resModel: config.resModel,
             fields: config.fields,
             activeFields: config.activeFields,
-            fieldsToAggregate: config.fieldsToAggregate,
-            offset: 0,
         };
-        const result = [];
-        for (const groupData of groups) {
-            const group = extractInfoFromGroupData(
-                groupData,
-                config.groupBy,
-                config.fields,
-                config.domain
-            );
+        const groups = [];
+        const proms = [];
+        for (const groupData of groupsData) {
+            const group = extractInfoFromGroupData(groupData, config.groupBy, config.fields);
             const isDirect = groupData.__tree === "direct";
             if (!config.groups[group.value]) {
                 config.groups[group.value] = {
                     ...commonConfig,
                     groupByFieldName,
+                    // a category opens on click; the records set on the opened
+                    // category (or without one) are shown at once
+                    isFolded: !isDirect,
                     extraDomain: false,
                     value: group.value,
                     list: {
                         ...commonConfig,
                         groupBy: isDirect ? [] : config.groupBy,
-                        groups: {},
-                        limit: isDirect
-                            ? this.initialLimit
-                            : this.initialGroupsLimit || this.constructor.DEFAULT_GROUP_LIMIT,
                     },
                 };
             }
@@ -146,27 +121,26 @@ patch(RelationalModel.prototype, {
             groupConfig.list.context = context;
             groupConfig.context = context;
             if (isDirect) {
-                groupConfig.isFolded = !("__records" in groupData);
-                group.records = groupConfig.isFolded ? [] : groupData.__records;
+                group.records = [];
             } else {
-                groupConfig.isFolded = !("__groups" in groupData);
-                if (groupConfig.isFolded) {
-                    group.groups = [];
-                } else {
-                    const level = await this._postprocessGroupTree(
-                        groupConfig.list,
-                        groupData.__groups
-                    );
-                    group.groups = level.groups;
-                    group.length = level.length;
-                }
+                group.groups = [];
             }
-            if (Object.hasOwn(groupData, "__offset")) {
-                groupConfig.list.offset = groupData.__offset;
+            if (!groupConfig.isFolded && group.count > 0) {
+                proms.push(
+                    this._loadData(groupConfig.list).then((response) => {
+                        if (isDirect) {
+                            group.records = response ? response.records : [];
+                        } else {
+                            group.groups = response ? response.groups : [];
+                            group.length = response ? response.length : 0;
+                        }
+                    })
+                );
             }
-            result.push(group);
+            groups.push(group);
         }
-        return { groups: result, length };
+        await Promise.all(proms);
+        return { groups, length };
     },
 });
 

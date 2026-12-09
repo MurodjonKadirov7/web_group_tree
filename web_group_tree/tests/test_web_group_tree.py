@@ -43,12 +43,12 @@ class TestWebGroupTree(TransactionCase):
         self.startPatcher(patch(TREE_MODELS, ("res.company",)))
 
     def _read(self, parent=False, domain=None, **kwargs):
+        # 18: web_read_group imzosi (domain, fields, groupby, ...), read_group formati
         return self.env["res.partner"].web_read_group_tree(
             domain or self.domain,
-            ["company_id"],
             ["color:sum"],
+            ["company_id"],
             parent_id=parent and parent.id,
-            unfold_read_specification={"name": {}},
             **kwargs,
         )
 
@@ -59,10 +59,14 @@ class TestWebGroupTree(TransactionCase):
                 g["company_id"] and g["company_id"][0],
                 g["__tree"],
                 g["__count"],
-                g["color:sum"],
+                g["color"],
             )
             for g in groups
         ]
+
+    def _ids(self, group):
+        # 18: guruh yozuvlarini ro'yxat o'zi `__domain` bo'yicha o'qiydi
+        return self.env["res.partner"].search(group["__domain"]).ids
 
     def test_tree_models(self):
         self.assertEqual(self.env["base"]._group_tree_models(), ["res.company"])
@@ -83,13 +87,14 @@ class TestWebGroupTree(TransactionCase):
         node_a, _node_b, direct = res["groups"]
         self.assertEqual(node_a["company_id"], (self.a.id, "WGT A"))
         self.assertEqual(
-            node_a["__extra_domain"], [("company_id", "child_of", self.a.id)]
+            sorted(self._ids(node_a)), sorted((self.p_a | self.p_a1 | self.p_a11).ids)
         )
-        self.assertNotIn("__groups", node_a)
-        self.assertEqual([r["id"] for r in direct["__records"]], self.p_none.ids)
+        self.assertEqual(self._ids(direct), self.p_none.ids)
 
     def test_sub_level(self):
-        res = self._read(parent=self.a)
+        node_a = self._read()["groups"][0]
+        # ro'yxat ochilgan guruhning keyingi darajasini shu guruh domeni bilan so'raydi
+        res = self._read(parent=self.a, domain=node_a["__domain"])
         self.assertEqual(
             self._summary(res["groups"]),
             [
@@ -97,8 +102,8 @@ class TestWebGroupTree(TransactionCase):
                 (self.a.id, "direct", 1, 1),
             ],
         )
-        self.assertEqual([r["id"] for r in res["groups"][1]["__records"]], self.p_a.ids)
-        res = self._read(parent=self.a1)
+        self.assertEqual(self._ids(res["groups"][1]), self.p_a.ids)
+        res = self._read(parent=self.a1, domain=res["groups"][0]["__domain"])
         self.assertEqual(
             self._summary(res["groups"]),
             [
@@ -106,61 +111,23 @@ class TestWebGroupTree(TransactionCase):
                 (self.a1.id, "direct", 2, 5),
             ],
         )
-
-    def test_opening_info_keeps_open_branches(self):
-        opening_info = [
-            {
-                "value": self.a.id,
-                "folded": False,
-                "limit": 80,
-                "offset": 0,
-                "groups": [
-                    {
-                        "value": self.a1.id,
-                        "folded": False,
-                        "limit": 80,
-                        "offset": 0,
-                        "groups": [],
-                    },
-                ],
-            },
-            {"value": self.b.id, "folded": True},
-            {"value": False, "folded": True},
-        ]
-        node_a, node_b, direct = self._read(opening_info=opening_info)["groups"]
-        self.assertNotIn("__groups", node_b)
-        self.assertNotIn("__records", direct)
-        level_a = node_a["__groups"]
-        self.assertEqual(level_a["length"], 2)
-        node_a1, direct_a = level_a["groups"]
-        self.assertEqual([r["id"] for r in direct_a["__records"]], self.p_a.ids)
-        self.assertEqual(
-            self._summary(node_a1["__groups"]["groups"]),
-            [
-                (self.a11.id, "node", 1, 4),
-                (self.a1.id, "direct", 2, 5),
-            ],
-        )
-        self.assertEqual(
-            sorted(r["id"] for r in node_a1["__groups"]["groups"][1]["__records"]),
-            sorted(self.p_a1.ids),
-        )
+        self.assertEqual(sorted(self._ids(res["groups"][1])), sorted(self.p_a1.ids))
 
     def test_sort(self):
         def order(spec):
             return [
                 g["company_id"] and g["company_id"][0]
-                for g in self._read(order=spec)["groups"]
+                for g in self._read(orderby=spec)["groups"]
             ]
 
         # "direct" guruh har doim oxirida qoladi
-        self.assertEqual(order("__count desc"), [self.a.id, self.b.id, False])
-        self.assertEqual(order("__count asc"), [self.b.id, self.a.id, False])
-        self.assertEqual(order("company_id desc"), [self.b.id, self.a.id, False])
+        self.assertEqual(order("__count DESC"), [self.a.id, self.b.id, False])
+        self.assertEqual(order("__count ASC"), [self.b.id, self.a.id, False])
+        self.assertEqual(order("company_id DESC"), [self.b.id, self.a.id, False])
         # teng yig'indi (10 va 10): barqaror tartib
-        self.assertEqual(order("color desc"), [self.a.id, self.b.id, False])
+        self.assertEqual(order("color DESC"), [self.a.id, self.b.id, False])
         self.p_b.color = 11
-        self.assertEqual(order("color desc"), [self.b.id, self.a.id, False])
+        self.assertEqual(order("color DESC"), [self.b.id, self.a.id, False])
 
     def test_limit_offset(self):
         res = self._read(limit=1)
@@ -180,9 +147,9 @@ class TestWebGroupTree(TransactionCase):
     def test_only_tree_fields(self):
         Partner = self.env["res.partner"]
         with self.assertRaises(ValueError):
-            Partner.web_read_group_tree(self.domain, ["country_id"])
+            Partner.web_read_group_tree(self.domain, [], ["country_id"])
         with self.assertRaises(ValueError):
-            Partner.web_read_group_tree(self.domain, ["company_id", "country_id"])
+            Partner.web_read_group_tree(self.domain, [], ["company_id", "country_id"])
 
     def test_label_is_the_name_alone(self):
         Tag = self.env["res.partner.category"]
@@ -205,9 +172,8 @@ class TestWebGroupTree(TransactionCase):
             .with_user(user)
             .web_read_group_tree(
                 self.domain,
-                ["company_id"],
                 ["color:sum"],
-                unfold_read_specification={"name": {}},
+                ["company_id"],
             )
         )
         self.assertEqual(

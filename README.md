@@ -1,6 +1,6 @@
 # Tree Grouping in Lists
 
-A free Odoo 19 module: a list grouped by a hierarchical category, such as
+A free Odoo 18 module: a list grouped by a hierarchical category, such as
 *Product Category*, opens as a category tree instead of a flat list of paths.
 
 ![Tree Grouping in Lists](web_group_tree/static/description/banner.png)
@@ -26,7 +26,7 @@ level, e.g. *Product Type > Product Category* gives a tree inside every
 product type. A developer adds any other hierarchical model (`_parent_store`)
 with the class attribute `_group_tree = True`.
 
-- Odoo 19 Community and Enterprise; depends on `web` only.
+- Odoo 18 Community and Enterprise; depends on `web` only.
 - No new model, no setting, no view change.
 
 ## Installation

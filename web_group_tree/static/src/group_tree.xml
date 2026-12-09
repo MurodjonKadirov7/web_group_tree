@@ -1,15 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
 
+    <!-- 20 (Owl 3): komponent a'zolari shablonda faqat `this.` orqali
+         (web list_renderer.xml: `this.constructor.groupRowTemplate`, `this.nbCols`). -->
     <t t-inherit="web.ListRenderer.Rows" t-inherit-mode="extension">
-        <xpath expr="//t[@t-call='{{ constructor.groupRowTemplate }}']" position="attributes">
-            <attribute name="t-if">!isGroupTreeDirect(group)</attribute>
+        <xpath expr="//t[@t-call='{{ this.constructor.groupRowTemplate }}']" position="attributes">
+            <attribute name="t-if">!this.isGroupTreeDirect(group)</attribute>
         </xpath>
-        <xpath expr="//t[@t-call='{{ constructor.groupRowTemplate }}']" position="after">
-            <tr t-elif="showGroupPager(group)" class="o_group_tree_pager">
-                <td t-att-colspan="nbCols">
+        <xpath expr="//t[@t-call='{{ this.constructor.groupRowTemplate }}']" position="after">
+            <tr t-elif="this.showGroupPager(group)" class="o_group_tree_pager">
+                <td t-att-colspan="this.nbCols">
                     <div class="d-flex justify-content-end">
-                        <Pager t-props="getGroupPagerProps(group)"/>
+                        <Pager t-props="this.getGroupPagerProps(group)"/>
                     </div>
                 </td>
             </tr>
@@ -18,8 +20,8 @@
 
     <t t-inherit="web.ListRenderer.RecordRow" t-inherit-mode="extension">
         <xpath expr="//tr[hasclass('o_data_row')]" position="attributes">
-            <attribute name="t-att-data-group-tree-level">getGroupTreeRowLevel(group)</attribute>
-            <attribute name="t-att-style">getGroupTreeRowLevel(group) and '--o-group-tree-level: ' + getGroupTreeRowLevel(group)</attribute>
+            <attribute name="t-att-data-group-tree-level">this.getGroupTreeRowLevel(group)</attribute>
+            <attribute name="t-att-style">this.getGroupTreeRowLevel(group) and '--o-group-tree-level: ' + this.getGroupTreeRowLevel(group)</attribute>
         </xpath>
     </t>
 

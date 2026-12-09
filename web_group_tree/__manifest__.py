@@ -1,7 +1,7 @@
 # Copyright todoo.uz. License LGPL-3.
 {
     "name": "Tree Grouping in List View | Group by Category Hierarchy",
-    "version": "19.0.1.1.0",
+    "version": "20.0.1.1.0",
     "category": "Extra Tools",
     "summary": "Group by category as a tree in list views: product categories grouped as a hierarchy "
     "with subcategories, branch counts and subtotals instead of a flat list of category "
